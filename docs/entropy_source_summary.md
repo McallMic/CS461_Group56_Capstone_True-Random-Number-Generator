@@ -6,7 +6,7 @@ For true random number generators, or TRNGs, there are a variety of types of noi
 ## Electric Noise:
 Within electric noise, there are three subtypes, consisting of thermal, shot, and flicker, or 1/f noise. Thermal noise is created when electrons collide with “thermally excited atoms” and is present in all devices possessing resistance (Cao et al.). In comparison, shot noise is created “when charge carriers traverse a gap” in electric current, while flicker noise “originates from carrier number fluctuations (CNF) in MOSFETs”. MOSFETS are a type of semiconductor transistor. As an example of a simple TRNG implementation for this, the TRNGs starts with noise collection, after which they typically use some form of amplifier to boost their initial small scale, and then analyzes its voltage level, where a specific threshold determines the type of bit produced.
 
-# Chaos Noise:
+## Chaos Noise:
 Following electric noise, the secondary entropy source of chaos noise is “based on a deterministic chaotic system or circuit” (Cao et al.). It uses a chaotic map, which is built using “mathematical functions that generate a highly arbitrary pattern based on the initial seed value” (Naik et al.). The chaotic map has two types, continuous or discrete, that both use a clock signal as a seed. Continuous types use analog devices for seeding, whereas discrete types use a digital circuit IC. To summarize how TRNGs using chaos noise work, they take some sort of small value (the seed), which is typically a natural phenomenon, and use mathematical functions to amplify their unpredictability to a much larger extent after digitization.
 
 ## Jitter Noise:
