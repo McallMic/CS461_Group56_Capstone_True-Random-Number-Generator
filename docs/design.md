@@ -1,28 +1,21 @@
 # Design
 
 ## Overview
-TRNG for <partner> [requirements.md](/docs/requirements.md): a noise source, conversion of the noise source to raw bits, raw bits used to create random values. These values are then processed through statistical testing to confirm sufficient entropy/randomness.
+TRNG for <partner> [requirements.md](/docs/requirements.md): a noise source, conversion of the noise source to raw bits, raw bits used to create random values. These values are then processed through statistical testing to confirm sufficient entropy/randomness. We may add additional aspects as we decide on our project direction during winter term.
 
 ## Architecture
-![C4 context diagram](<../Basic context diagram for TRNG.pdf>)
-- Will update once full TRNG is finalized
-
-## Interfaces
-- Will update once full TRNG is finalized
-
-## Data
-- Will update once full TRNG is finalized
+![C4 context diagram](<../Basic_context_diagram_for_TRNG.png>)
+- Once the full scope decision about deliverables is made in winter term, more detailed project architecture will exist.
 
 ## Deployment
-- Subject to change once full TRNG is finalized:
-Our walking skeleton will run the TRNG pipelines end-to-end on [Sample dataset] in [workstation or environment]. The team will publish the code and run instructions through GitHub. [Name] owns the [Workstation, account, or environment], and [project partner] agreed to this target on [date]. [If the real-data run uses one workstation: person outside the team] will run it there and report the results in [GitHub issue or run log].
+- Subject to change once the project scope is finalized:
+Our walking skeleton will run the TRNG pipelines end-to-end on a sample dataset from a given noise source. The team will publish the code and run instructions through GitHub. [Name] owns the [Workstation, account, or environment], and [project partner] agreed to this target on [date]. [If the real-data run uses one workstation: person outside the team] will run it there and report the results in [GitHub issue or run log].
 
 ## Open questions
-- Will the noise source the TRNG uses change? Currently implementing mouse movements.
-- What further statistical tests will we implement to check the validity of the TRNG?
+- What will our finalized project scope be during winter term?
+- Will we create an application for the TRNG(s), or focus on health tests?
 
-## Deferred decisions
-- Will update once full TRNG is finalized
+<br>
 
 # Case Study: Comparing Simple Noise Sources for a TRNG
 
@@ -52,8 +45,8 @@ We want to answer:
 ### 1. Oscillator (timing jitter)
 
 - **Setup:** Build a timer as an astable oscillator and connect its output to an Arduino (or equivalent device). The Arduino measures the length of each pulse in microseconds.
-- **Source of randomness:** The pulse length varies slightly because of electrical noise, component tolerances and temperature.
-- **Extracting bits:** Keep the **least significant bit** of each measured pulse length and send the bits to digitization step (a laptop).
+- **Source of randomness:** The pulse length varies slightly because of electrical noise, component tolerances, and temperature.
+- **Extracting bits:** Keep the **least significant bit** of each measured pulse length and send the bits to the digitization step (a laptop).
 
 ### 2. Mouse movements
 
@@ -81,6 +74,8 @@ We want to answer:
 - **Same amount of data:** collect about **1,000,000 bits** from each source.
 - **Record collection time** used to calculate source speed.
 - **Record conditions:** room temperature, background noise level, who moved the mouse and in what manner, etc
+
+(See <Entropy Research>[entropy_estimation_background.md](/docs/entropy_estimation_background.md) for more detailed information on this process) 
 
 ---
 
@@ -116,7 +111,7 @@ We want to answer:
    - Python PRNG generator (control)
 
 2. **Raw data files**
-   - One binary file of about 1,000,000 bits per source, with an attatched note on the collection conditions for each
+   - One binary file of about 1,000,000 bits per source, with an attached note on the collection conditions for each
 
 3. **Analysis script**
    - A script that runs the tests on every data file and outputs the results in a consistent format
