@@ -1,6 +1,6 @@
 # Notes
 
-Most sections below are subject to change in the near future as the team does more research into what type of TRNG we want to build and what its development will look like.
+Most sections below are subject to change once the team decides on our finalized project scope in early winter term based on the research during Sprints 3 and 4 of fall term.
 
 # Contributing Guide
 
