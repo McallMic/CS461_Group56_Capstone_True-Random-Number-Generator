@@ -7,6 +7,12 @@ TRNG for <partner> [requirements.md](/docs/requirements.md): a noise source, con
 ![C4 context diagram](<../Basic_context_diagram_for_TRNG.png>)
 - Once the full scope decision about deliverables is made in winter term, more detailed project architecture will exist.
 
+## Interfaces
+- As the team is focused on research for the time being, there hasn't been a decision made about what interfaces to use for the TRNG (this will likely come up in our scope discussion during early winter term).
+
+## Data
+- As the team is focused on research for the time being, there hasn't been a decision made about what data model to use for the TRNG (this will likely come up in our scope discussion during early winter term).
+
 ## Deployment
 - Subject to change once the project scope is finalized:
 Our walking skeleton will run the TRNG pipelines end-to-end on a sample dataset from a given noise source. The team will publish the code and run instructions through GitHub. [Name] owns the [Workstation, account, or environment], and [project partner] agreed to this target on [date]. [If the real-data run uses one workstation: person outside the team] will run it there and report the results in [GitHub issue or run log].
@@ -14,6 +20,10 @@ Our walking skeleton will run the TRNG pipelines end-to-end on a sample dataset 
 ## Open questions
 - What will our finalized project scope be during winter term?
 - Will we create an application for the TRNG(s), or focus on health tests?
+
+## Deferred decisions
+- TRNG application: focused on research for the time being; later will decide if there will be a use case for the TRNG other than just generating values (ex: procedural video game environment generation, cryptography, etc.)
+- Noise source selection - started with just tracking mouse movements; see case study below for more possibilities
 
 <br>
 
