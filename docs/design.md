@@ -87,7 +87,7 @@ We want to answer:
 ## What we measure
 
 | Metric | What it tells us |
-|---|---|---|
+|---|---|
 | Bias (what % of the bitstring is 1's) | Should be close to 50% for a good source |
 | Entropy estimate | How much "real randomness" each bit contains |
 | Serial correlation | Whether each bit depends on the previous one |
