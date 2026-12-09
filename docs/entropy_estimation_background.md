@@ -4,6 +4,8 @@
 
 True Random Number Generators (TRNGs) operate by converting unpredictable physical processes, known as noise sources, into sequences of random bits. In the context of TRNG validation, the important metric is not whether the output appears random, but rather the actual amount of unpredictability (entropy) present. While statistical suites like NIST SP 800-22 or Dieharder can identify blatant failures, they are insufficient for proving entropy, as deterministic generators can also pass these tests [1], [2], [3]. This document provides the necessary background to quantify entropy, following the framework established in NIST SP 800-90B. Under this standard, an entropy source is defined as consisting of three primary elements: a noise source, health tests, and an optional conditioning component [3].
 
+The central quantity in this document is **entropy**, and more specifically **min-entropy** (Section 1.2), since this is the measure SP 800-90B uses to describe how hard the output is to guess. Everything else in the pipeline exists to establish that number. Section 1 defines the different kinds of entropy and explains why min-entropy is the one that matters for security. Section 2 describes how a stochastic model of the noise source justifies how much entropy we expect. Section 3 covers how SP 800-90B estimates entropy from recorded data.
+
 ---
 
 ## 1. Entropy Definitions
@@ -28,7 +30,7 @@ Shannon entropy and min-entropy are both special cases of Rényi entropy of orde
 
 $$H_\alpha(X) = \frac{1}{1-\alpha} \log_2 \sum_i p_i^\alpha$$
 
-Shannon entropy is the limit as $\alpha \to 1$, and min-entropy is the limit as $\alpha \to \infty$. The case $\alpha = 2$ is the *collision entropy*, $H_2 = -\log_2 \sum_i p_i^2$. It is a measure of uncertainty in a random variable tied to the probability that two independent samples drawn from the same distribution will match. The ordering is $H_\infty \le H_2 \le H_1$.
+Shannon entropy is the limit as $\alpha \to 1$, and min-entropy is the limit as $\alpha \to \infty$. The case $\alpha = 2$ is the *collision entropy*, $H_2 = -\log_2 \sum_i p_i^2$. It is a measure of uncertainty in a random variable tied to the probability that two independent samples drawn from the same distribution will match. The ordering is $H_\infty \le H_2 \le H_1$. Collision entropy is relevant to TRNG validation as it gives bounds on min-entropy from both sides. This means that if we can measure how often samples collide, we also learn something about the worst-case predictability of the source. The Collision estimator in SP 800-90B (Section 3.4) is built on this idea.
 
 ### 1.4 Full entropy
 
@@ -36,7 +38,14 @@ A bitstring of length $n$ is considered to possess *full entropy* when its min-e
 
 ### 1.5 Entropy rate for sequences
 
-Rather than producing a single random variable, a noise source yields a continuous sequence of samples. If the samples are **independent and identically distributed (IID)**, the aggregate entropy scales linearly with the number of samples $n$. However, physical noise sources typically exhibit dependencies between samples, including correlation, drift, or periodic components. In such cases, the appropriate metric is the *entropy rate*, defined as the conditional entropy of the subsequent sample given the history of all preceding samples [5]. Ignoring dependence makes us overestimate entropy, so non-IID sources need more careful estimation (Section 3).
+Rather than producing a single random variable, a noise source yields a continuous sequence of samples. If the samples are **independent and identically distributed (IID)**, the aggregate entropy scales linearly with the number of samples $n$. 
+
+A sequence of samples $X_1, X_2, \ldots$ is IID if two conditions hold:
+
+- **Identically distributed:** every sample is drawn from the same probability distribution, and that distribution does not change over time.
+- **Independent:** knowing the earlier samples gives no information about the next one, so $P(X_n \mid X_1, \ldots, X_{n-1}) = P(X_n)$.
+
+However, physical noise sources typically exhibit dependencies between samples, including correlation, drift, or periodic components. In such cases, the appropriate metric is the *entropy rate*, defined as the conditional entropy of the subsequent sample given the history of all preceding samples [5]. Ignoring dependence makes us overestimate entropy, so non-IID sources need more careful estimation (Section 3).
 
 ---
 
@@ -47,9 +56,9 @@ Rather than producing a single random variable, a noise source yields a continuo
 The noise source is the part of the TRNG where the nondeterminism comes from. It usually has two parts [3]:
 
 - **An analog noise process.** Examples include thermal noise in a resistor, shot noise, timing jitter in free-running ring oscillators, metastability in latches, and quantum effects such as photon arrival times or beam-splitter paths .
-- **A digitization step.** This turns the analog behavior into discrete *raw samples*. For example: sampling a high-frequency jittery source with a slower reference clock or employing a comparator to measure voltage fluctuations relative to a threshold.
+- **A digitization step.** This turns the analog behavior into discrete *raw samples*. For example: sampling a high-frequency jittery source with a slower reference clock or employing a comparator to measure voltage fluctuations.
 
-SP 800-90B distinguishes **physical** noise sources, which use dedicated hardware, from **non-physical** ones, which use system events such as interrupt timing or disk seek times [3].
+SP 800-90B distinguishes **physical** noise sources, which use dedicated hardware, from **non-physical** ones, which use system events such as interrupt timing or disk seek times [3]. The distinction matters for a few reasons. Non-physical sources correlate with the environment they run within: their platform, workload and operating system. Their behavior can change between machines or over time and are harder to describe with a stochastic model. An attacker who can run code on the same system may be able to observe or influence the events they rely on. Physical sources, on the other hand, can be backed by a model of the underlying physics (Section 2.2), which offeres a much stronger justification for the entropy claim.
 
 ### 2.2 Why a model matters
 
@@ -64,9 +73,9 @@ Ring-oscillator TRNGs serve as a representative example of this approach. In the
 - **Source of randomness:** Does the claimed randomness come from a truly nondeterministic process and not from an external signal someone could control?
 - **Failure modes:** How can the source fail, and would the health tests detect each failure? (Section 4).
 
-### 2.4 When entropy should be measured
+### 2.4 Where entropy should be measured
 
-Entropy estimation must be performed on the raw, unconditioned samples directly from the digitizer. Conditioning can make biased or correlated data *look* uniform without adding any entropy. Testing after conditioning would therefore hide the real behavior of the source.
+Entropy estimation must be performed on the raw, unconditioned samples directly from the digitizer. Conditioning can make biased or correlated data *look* uniform without adding any entropy. Testing after conditioning would therefore hide the real behavior of the source. Measuring raw data is necessary, but as Section 2.2 explains, data alone cannot tell real randomness apart from complex deterministic behavior. This is why SP 800-90B uses both: An entropy estimate justified by the stochastic model, and the final claimed entropy is the minimum of that estimate and the estimates computed from the data (Section 3.5). The model gives a reason to believe the entropy is there, and the data can only negatively affect the estimation claims (the data cannot give false confidence). A large discrepancy is a sign that either the model or the hardware has a problem.
 
 ---
 
@@ -121,8 +130,19 @@ The **prediction estimators** are based on the principle that if any simple pred
 
 This approach of taking the minimum is intentionally conservative. Empirical studies indicate that various estimators may exhibit bias, either underestimating or overestimating entropy depending on the underlying distribution. Consequently, the selection of the most appropriate estimator for a specific noise source remains a subject of active research.
 
+### 3.5 Final Entropy Estimate
 
-### 3.5 Limits of statistical estimation
+The estimators above give an estimate on the sequential data, but the final entropy value combines several pieces [3]:
+
+1. **Original-data estimate, $H_{original}$:** the result of the IID procedure (MCV) or the minimum of the non-IID estimators, run on the 1,000,000 sequential samples.
+2. **Bitstring estimate, $H_{bitstring}$:** for non-binary samples, the samples are also converted into a string of bits and the estimators are run again. The per-bit result is multiplied by the number of bits per sample, $n$. This catches weaknesses in individual bit positions.
+3. **Source estimate, $H_{source}$:** the entropy claimed by the source, justified by the stochastic model from Section 2.
+
+The initial entropy estimate is the minimum of these:
+
+$$H_I = \min(H_{original},\ n \times H_{bitstring},\ H_{source})$$
+
+### 3.6 Limits of statistical estimation
 
 Estimators can only find patterns they were designed to look for. A source can have hidden structure, such as a cryptographic generator pretending to be a noise source, and still get a high estimate. This is why stochastic models are emphasized for physical sources.
 

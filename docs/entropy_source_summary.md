@@ -1,0 +1,46 @@
+# Types of Entropy Sources
+
+## Introduction:
+For true random number generators, or TRNGs, there are a variety of types of noise sources that they can use to generate their random values. In particular, there are generally six types used in TRNGS, with some overlap between them. These sources are as follows: electric noise, chaos noise, jitter noise, metastability, quantum noise, and hardware-based noise.
+
+## Electric Noise:
+Within electric noise, there are three subtypes, consisting of thermal, shot, and flicker, or 1/f noise. Thermal noise is created when electrons collide with “thermally excited atoms” and is present in all devices possessing resistance (Cao et al.). In comparison, shot noise is created “when charge carriers traverse a gap” in electric current, while flicker noise “originates from carrier number fluctuations (CNF) in MOSFETs”. MOSFETS are a type of semiconductor transistor. As an example of a simple TRNG implementation for this, the TRNGs starts with noise collection, after which they typically use some form of amplifier to boost their initial small scale, and then analyzes its voltage level, where a specific threshold determines the type of bit produced.
+
+## Chaos Noise:
+Following electric noise, the secondary entropy source of chaos noise is “based on a deterministic chaotic system or circuit” (Cao et al.). It uses a chaotic map, which is built using “mathematical functions that generate a highly arbitrary pattern based on the initial seed value” (Naik et al.). The chaotic map has two types, continuous or discrete, that both use a clock signal as a seed. Continuous types use analog devices for seeding, whereas discrete types use a digital circuit IC. To summarize how TRNGs using chaos noise work, they take some sort of small value (the seed), which is typically a natural phenomenon, and use mathematical functions to amplify their unpredictability to a much larger extent after digitization.
+
+## Jitter Noise:
+The third type of entropy source, jitter noise, is “the difference between the actual clock and the ideal clock in the time domain” (Cao et al.). This essentially means it measures the difference in timing between what should theoretically be the output and the actual output. There are a variety of sources of this phenomenon, such as “equipment noise, power noise, external interference, \[and\] load changes”. In TRNGs that use jitter as an entropy source, a common method to access it is through ring oscillators. This method involves having two ring oscillators, each with a separate jitter clock. The TRNG will use one jitter clock to obtain random values from the other (Sivaraman et al.).
+
+## Metastability:
+Another method of utilizing entropy for a TRNG implements metastability, or a state prior to having a system in its typical stable state, like between 0 and 1 in binary. This is present “in cross-coupled inverters, latches, D-Flip-flops (DFFs), and SRAMs” (Cao et al.). It is challenging for there to be a level of consistency with this noise source, so it is necessary to employ a large amount of post-processing in TRNGs accessing metastability. Additionally, if the devices producing the metastability are not properly built with extreme precision, more bias will be present during bit generation (the extreme dependency of specific voltage in metastability means that if any mistakes are made during production, voltage might move at differing speeds in components, leading to a lack of randomness) (Pebay-Peyroula et al.).
+
+## Quantum Noise:
+Other than the prior methods mentioned above, quantum noise is another viable option. This entropy source involves the utilization of quantum mechanics to drive the device, and TRNGs that apply it are often known as QRNGs instead, or quantum random number generators. As an example, a QRNG could measure the difference in quantum noise signals produced by a beam of laser light that was split between ports with and without a vacuum (Trifonov 1).
+
+## Hardware-Based Noise:
+Finally, hardware-based noise used in a TRNG is connected to the other sources that harness physical processes for their entropy, meaning that electric noise, jitter noise, and metastability are essentially subtypes of this source, so long as they are measuring physical processes.
+
+## Pros and Cons:
+Each of the entropy sources TRNGs implement come with their own benefits and downsides, with some common ones listed below:
+
+| Source | Pros | Cons |
+| ------ | ---- | ---- |
+| **Electric** | <ul><li>Highly random at extremely small levels</li><li>Generates entropy continuously</li><li>Deterministic algorithms have more difficulty predicting values generated with this type</li></ul> | <ul><li>Needs more power and space to amplify analog values</li><li>EMI attacks and/or the addition of power supply noise (voltage reference differences between drivers and receivers) can more easily influence output away from randomness (Elgamel, Magdy)</li><li>Temperature can impact results</li></ul> |
+| **Chaos** | <ul><li>Produces random bits at a rate of up to ~448 Mb/s, meaning more efficient value generation for the TRNG (Fei et al., 7)</li><li>They actively affect the initial signals with amplification, meaning they have intrinsically high-amplitude signals</li></ul> | <ul><li>Because they use a seed (often thermal noise) & mathematical functions for value generation, this means that they are deterministic & potentially more predictable/less random (predict the function, theoretically predict the values)</li></ul> |
+| **Jitter** | <ul><li>The simplest TRNGs using jitter noise can be fully digital without the need for amplifier installation (Gong et al.)</li></ul> | <ul><li>Oscillator signals can become similar, leading to the need for waveform adjustments, which reduces randomness</li><li>When more oscillation is necessary for enough production of bits, there will be high amounts of power consumed</li></ul> |
+| **Metastability** | <ul><li>Efficient at generating bits due to only needing a short period of time to generate sufficient noise</li><li>Uses simple components, meaning lower energy use</li></ul> | <ul><li>If components aren't precisely created to exact specifications, the output won't be truly random (bit amounts are uneven & biased)</li></ul> |
+| **Quantum** | <ul><li>This is more theoretically unpredictable than other noise types due to its reliance on the fundamental randomness of quantum mechanics (Radhakrishnan, 1)</li><li>Far less calibration is necessary compared to other sources, since it doesn't depend on phyisical processes/hardware for randomness</li></ul> | <ul><li>This is more challenging to implement with more specialized equipment needed, since quantum noise is difficult to detect and is often covered by physical noise sources</li><ul><li>If the noise isn't properly harvested, the high level of randomness disappears, such as if physical noise was accidentally harvested</li></ul></ul> |
+
+Hardware-based noise isn't included because it is essentially an umbrella term for noise resulting from physical processes, which includes several of the other types listed in the table.
+
+## Sources & References:
+- Cao, Yuan et al. “Entropy Sources Based on Silicon Chips: True Random Number Generator and Physical Unclonable Function.” *Entropy (Basel, Switzerland)* vol. 24,11 1566\. 30 Oct. 2022, doi:10.3390/e24111566
+- Elgamel, Mohamed, and Magdy Bayoumi. “Noise Analysis and Design in Deep Submicron Technology.” *The Electrical Engineering Handbook*, Elsevier Academic Press, Burlington, MA, 2005, pp. 299–310, https://www.sciencedirect.com/topics/computer-science/power-supply-noise. Accessed 6 Dec. 2026.
+- Florian Pebay-Peyroula, Licinius-Pompiliu Benea, Mikael Carmona, Romain Wacquez. On the impact of metastability in jitter based TRNG. HOST 2025 - IEEE International Symposium on Hardware Oriented Security and Trust, May 2025, San Jose, United States. pp.279-288, ⟨10.1109/HOST64725.2025.11050059⟩. ⟨cea05208309⟩
+- Gong, Lishuang & Zhang, Jianguo & Liu, Haifang & Sang, Luxiao & Wang, Yuncai. (2019). True Random Number Generators Using Electrical Noise. IEEE Access. 7. 125796-125805. 10.1109/ACCESS.2019.2939027.
+- Naik, Rasika B, and Udayprakash Singh. “A Review on Applications of Chaotic Maps in Pseudo-Random Number Generators and Encryption.” *Annals of data science*, 1-26. 18 Jan. 2022, doi:10.1007/s40745-021-00364-7  
+- Radhakrishnan, Raja Adhithan. "Reliable TRNG and its Challenges." *Cryptology ePrint Archive*, Paper 2026/1396, 2026, eprint.iacr.org/2026/1396.
+- R. Sivaraman, A. Sridevi, S. Rajagopalan, S. Janakiraman and A. Rengarajan, "Design and Analysis of Ring Oscillator Influenced Beat Frequency Detection for True Random Number Generation on FPGA," *2019 International Conference on Computer Communication and Informatics (ICCCI)*, Coimbatore, India, 2019, pp. 1-6, doi: 10.1109/ICCCI.2019.8822072.  
+- Trifonov, Alexei, and Harry Vig. “Quantum Noise Random Number Generator.” *United States Patent*, 18 Dec. 2003, patentimages.storage.googleapis.com/5f/d5/c8/f7eb8916ec2f00/US7284024.pdf.
+- Yu, Fei & Li, Lixiang & Tang, Qiang & Cai, Shuo & Song, Yun & Quan, Xu. (2019). A Survey on True Random Number Generators Based on Chaos. Discrete Dynamics in Nature and Society. 2019. 1-10. 10.1155/2019/2545123.
