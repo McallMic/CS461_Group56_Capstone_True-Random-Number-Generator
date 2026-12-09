@@ -1,9 +1,9 @@
 # Group 56 Capstone: True Random Number Generator
 
-This project involves a TRNG that utilizes noise from mouse movements to generate random bits. The mouse movements will likely change to a different noise source going forward.
+This project involves a TRNG that utilizes noise from mouse movements to generate random bits. Going forward, the team will likely implement other noise sources, in addition to other aspects utilizing the TRNG (which will be updated in the necessary repo documents, like the README, once the team fully decides on a finalized scope at the start of winter term).
 
 ## Installation
-Currently, the TRNG is incomplete, so it cannot be run. However, onece more components are added, installation will likely look something like the following:
+Currently, the TRNG is incomplete, so it cannot be run. However, once more components are added, installation will likely look something like the following:
 To use the TRNG, clone the GitHub repository and run the file titled final_trng.py.
 
 ## Testing
